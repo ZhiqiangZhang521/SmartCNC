@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCNC · 新能源汽车零部件智造平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- ═══ LANDING PAGE ═══ -->
+<div id="page-landing" class="page active">
+    <div class="landing-bg"></div>
+    <div class="landing-content">
+        <div class="landing-badge">一平台双闭环 · 受控工程智能体</div>
+        <h1 class="landing-title">Smart<span>CNC</span></h1>
+        <p class="landing-subtitle">面向新能源汽车核心零部件的全流程智能辅助设计与制造平台</p>
+        <p class="landing-desc">6 个专家 Agent 协作 · 设计闭环 + 制造闭环 · 人机协同智能制造</p>
+        <button class="landing-btn" onclick="goToForm()">
+            <i class="ph ph-rocket-launch"></i> 开始设计任务
+        </button>
+        <div class="landing-features">
+            <div class="feature-chip"><i class="ph ph-user-circle"></i> PM Agent</div>
+            <div class="feature-chip"><i class="ph ph-ruler"></i> CAD Agent</div>
+            <div class="feature-chip"><i class="ph ph-waves"></i> CAE Agent</div>
+            <div class="feature-chip"><i class="ph ph-gear"></i> CAM Agent</div>
+            <div class="feature-chip"><i class="ph ph-check-square"></i> QC Agent</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="page-form" class="page">
+    <header class="app-header">
+        <div class="header-logo">
+            <div class="logo-icon"><i class="ph ph-cpu"></i></div>
+            <div><h1>SmartCNC</h1><p>新能源零部件智造平台</p></div>
+        </div>
+        <nav class="header-nav">
+            <button class="nav-tab active" onclick="switchTab('form')"><i class="ph ph-note-pencil"></i> 需求填写</button>
+            <button class="nav-tab" onclick="switchTab('process')"><i class="ph ph-flow-arrow"></i> 进程状态</button>
+        </nav>
+        <div class="header-status">
+            <select id="model-selector" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); color:#94a3b8; font-size:11px; padding:4px 8px; border-radius:6px; cursor:pointer; margin-right:10px;">
+                <option value="deepseek-chat">⚡ Chat 极速模式</option>
+                <option value="deepseek-reasoner">🧠 Reasoner 深度推理</option>
+            </select>
+            <div class="status-dot"></div> <span id="global-status">等待参数输入</span>
+        </div>
+    </header>
+
+    <!-- TAB: Form -->
+    <main id="tab-form" class="tab-content active">
+        <div class="form-container">
+            <div class="form-header">
+                <i class="ph ph-clipboard-text"></i>
+                <div style="flex:1;">
+                    <h2 style="margin:0; font-size:18px;">零件设计参数表</h2>
+                    <p style="margin:4px 0 0; font-size:12px; color:#64748b;">请填写以下关键参数，系统将启动双闭环设计流程</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <select id="demo-preset" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:#e2e8f0; font-size:11px; padding:6px 10px; border-radius:6px; cursor:pointer; min-width:200px;">
+                        <optgroup label="🔩 轴类零件">
+                            <option value="motor_shaft">电机主轴 (42CrMo)</option>
+                            <option value="gearbox_input">变速箱输入轴 (40Cr)</option>
+                            <option value="rotor_shaft">电机转子轴 (40Cr)</option>
+                        </optgroup>
+                        <optgroup label="⚙️ 齿轮类零件">
+                            <option value="helical_gear">斜齿轮 (20CrMnTi)</option>
+                            <option value="bevel_gear">锥齿轮 (20CrMnTi)</option>
+                        </optgroup>
+                        <optgroup label="🏠 壳体类零件">
+                            <option value="motor_housing">电机壳体 (ADC12铝合金)</option>
+                            <option value="gearbox_housing">减速器壳体 (A356铝合金)</option>
+                        </optgroup>
+                        <optgroup label="💿 法兰/盘类零件">
+                            <option value="brake_disc">制动盘 (HT250灰铸铁)</option>
+                            <option value="flywheel">飞轮/惯量盘 (QT500球墨铸铁)</option>
+                        </optgroup>
+                        <optgroup label="🔧 套筒/座类零件">
+                            <option value="bearing_sleeve">轴承压装套筒 (45钢)</option>
+                            <option value="bearing_seat">轴承座 (HT200灰铸铁)</option>
+                        </optgroup>
+                    </select>
+                    <button type="button" class="demo-fill-btn" onclick="fillDemo()">
+                        <i class="ph ph-lightning"></i> 一键填入
+                    </button>
+                </div>
+            </div>
+            <form id="param-form" class="param-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="f-part-type">零件类型 <span class="required">*</span></label>
+                        <select id="f-part-type" required onchange="onPartTypeChange()">
+                            <option value="">请选择...</option>
+                            <optgroup label="🔩 轴类零件">
+                                <option value="电机主轴">电机主轴</option>
+                                <option value="变速箱输入轴">变速箱输入轴</option>
+                                <option value="驱动电机转子轴">驱动电机转子轴</option>
+                                <option value="减速器输出轴">减速器输出轴</option>
+                                <option value="差速器半轴">差速器半轴</option>
+                            </optgroup>
+                            <optgroup label="⚙️ 齿轮类零件">
+                                <option value="斜齿轮">斜齿轮</option>
+                                <option value="锥齿轮">锥齿轮</option>
+                                <option value="行星齿轮">行星齿轮</option>
+                            </optgroup>
+                            <optgroup label="🏠 壳体类零件">
+                                <option value="电机壳体">电机壳体</option>
+                                <option value="减速器壳体">减速器壳体</option>
+                                <option value="电控壳体">电控壳体</option>
+                            </optgroup>
+                            <optgroup label="💿 法兰/盘类零件">
+                                <option value="制动盘">制动盘</option>
+                                <option value="飞轮/惯量盘">飞轮/惯量盘</option>
+                                <option value="法兰盘">法兰盘</option>
+                            </optgroup>
+                            <optgroup label="🔧 套筒/座类零件">
+                                <option value="轴承压装套筒">轴承压装套筒</option>
+                                <option value="轴承座">轴承座</option>
+                                <option value="其他套筒件">其他套筒件</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-usage">用途与工况 <span class="required">*</span></label>
+                        <input type="text" id="f-usage" placeholder="如：高速电驱系统主传动" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-material">材料选择 <span class="required">*</span></label>
+                        <select id="f-material" required>
+                            <option value="">请先选择零件类型</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 动态参数区域：根据零件类型切换 -->
+                <div id="dynamic-fields" class="form-grid" style="margin-top:4px;"></div>
+                <div class="form-grid" style="margin-top:4px;">
+                    <div class="form-group">
+                        <label for="f-precision">精度等级</label>
+                        <select id="f-precision"><option value="IT9">IT9（粗精度）</option><option value="IT8">IT8（一般精度）</option><option value="IT7" selected>IT7（较高精度）</option><option value="IT6">IT6（高精度）</option><option value="IT5">IT5（精密级）</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-quantity">批次/数量</label>
+                        <input type="text" id="f-quantity" placeholder="如：小批量50件" value="小批量试制">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-notes">特殊要求</label>
+                        <input type="text" id="f-notes" placeholder="如：需键槽、需热处理等">
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn"><i class="ph ph-play-circle"></i> 提交参数 · 启动双闭环设计</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- TAB: Process -->
+    <main id="tab-process" class="tab-content">
+        <div class="workspace">
+            <!-- Left -->
+            <aside class="ws-left">
+                <div class="process-steps" id="process-steps"></div>
+                <div class="chat-section">
+                    <div class="chat-header"><div class="chat-dot"></div><span>Agent 交互日志</span></div>
+                    <div id="chat-container" class="chat-container"></div>
+                    <div id="thinking-bar" class="thinking-bar hidden">
+                        <i class="ph ph-spinner-gap animate-spin"></i>
+                        <span id="thinking-text">Agent 正在处理...</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right: Reports Tabs -->
+            <section class="ws-right">
+                <div class="ws-tabs">
+                    <button class="ws-tab active" data-panel="requirement" onclick="switchDoc('requirement')"><i class="ph ph-clipboard-text"></i> 需求</button>
+                    <button class="ws-tab" data-panel="design" onclick="switchDoc('design')"><i class="ph ph-ruler"></i> 设计</button>
+                    <button class="ws-tab" data-panel="simulation" onclick="switchDoc('simulation')"><i class="ph ph-waves"></i> 仿真</button>
+                    <button class="ws-tab" data-panel="process" onclick="switchDoc('process')"><i class="ph ph-gear"></i> 工艺</button>
+                    <button class="ws-tab" data-panel="feasibility" onclick="switchDoc('feasibility')"><i class="ph ph-warning-circle"></i> 可行性</button>
+                    <button class="ws-tab" data-panel="qc" onclick="switchDoc('qc')"><i class="ph ph-check-square"></i> 质检</button>
+                    <button class="ws-tab" data-panel="reasoning" onclick="switchDoc('reasoning')"><i class="ph ph-brain"></i> 推理</button>
+                    <button class="ws-tab" data-panel="log" onclick="switchDoc('log')"><i class="ph ph-clock-counter-clockwise"></i> 日志</button>
+                    <button class="ws-tab" data-panel="tips" onclick="switchDoc('tips')" style="color:#fbbf24;"><i class="ph ph-briefcase"></i> 锦囊</button>
+                    <button class="ws-tab export-all-btn" onclick="exportAllReports()" title="导出全部报告"><i class="ph ph-download-simple"></i> 全部导出</button>
+                </div>
+
+                <!-- Panels -->
+                <div id="panel-requirement" class="ws-panel">
+                    <div class="panel-export-bar hidden" id="export-bar-requirement">
+                        <button onclick="exportPanel('requirement','需求分析报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存需求报告</button>
+                    </div>
+                    <div class="ws-placeholder">
+                        <div class="placeholder-icon"><i class="ph ph-clipboard-text"></i></div>
+                        <p>提交参数后，需求摘要将显示在这里</p>
+                    </div>
+                </div>
+                <div id="panel-design" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-design">
+                        <button onclick="exportPanel('design','设计建模报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存设计报告</button>
+                        <button onclick="export3DScreenshot()" class="panel-export-btn"><i class="ph ph-camera"></i> 截取3D模型</button>
+                    </div>
+                    <div id="three-container" class="three-viewer hidden">
+                        <div class="viewer-badge"><i class="ph ph-cube"></i> 3D Digital Twin（可拖拽旋转）</div>
+                    </div>
+                    <div id="design-doc"></div>
+                </div>
+                <div id="panel-simulation" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-simulation">
+                        <button onclick="exportPanel('simulation','仿真校核报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存仿真报告</button>
+                        <button onclick="exportSimChart()" class="panel-export-btn"><i class="ph ph-chart-line"></i> 保存应力图</button>
+                    </div>
+                    <div id="sim-charts-container" class="sim-charts hidden">
+                        <div class="viewer-badge sim"><i class="ph ph-waves"></i> 应力分布分析</div>
+                        <div id="sim-chart" class="chart-area"></div>
+                    </div>
+                    <div id="simulation-doc"></div>
+                </div>
+                <div id="panel-process" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-process"><button onclick="exportPanel('process','工艺路线报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存工艺报告</button></div>
+                    <div id="process-doc"><p style="color:#4b5563;font-size:13px">工艺规划报告将在此显示</p></div>
+                </div>
+                <div id="panel-feasibility" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-feasibility"><button onclick="exportPanel('feasibility','可行性分析报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存可行性报告</button></div>
+                    <div id="feasibility-doc"><p style="color:#4b5563;font-size:13px">可行性分析报告将在此显示</p></div>
+                </div>
+                <div id="panel-qc" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-qc"><button onclick="exportPanel('qc','质检规划报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存质检报告</button></div>
+                    <div id="qc-doc"><p style="color:#4b5563;font-size:13px">质检规划报告将在此显示</p></div>
+                </div>
+                <div id="panel-reasoning" class="ws-panel hidden">
+                    <div class="panel-export-bar hidden" id="export-bar-reasoning"><button onclick="exportPanel('reasoning','AI推理链报告')" class="panel-export-btn"><i class="ph ph-file-arrow-down"></i> 保存推理记录</button></div>
+                    <div class="reasoning-header"><i class="ph ph-brain"></i><span>DeepSeek · Chain-of-Thought (深度思考)</span></div>
+                    <div id="reasoning-content" class="reasoning-body">推理内容将在执行后更新...</div>
+                </div>
+                <div id="panel-log" class="ws-panel hidden">
+                    <div class="markdown-body" id="log-content">
+                        <h3><i class="ph ph-clock-counter-clockwise"></i> 迭代更新日志</h3>
+                        <p style="color:#64748b;font-size:12px;">这里记录闭环中所有被打回修改的痕迹及原因。</p>
+                        <div id="log-list"></div>
+                    </div>
+                </div>
+                <!-- 锦囊面板 -->
+                <div id="panel-tips" class="ws-panel hidden">
+                    <div class="markdown-body" id="tips-content">
+                        <h3 style="color:#fbbf24;"><i class="ph ph-briefcase"></i> 历史经验锦囊 (Knowledge Repository)</h3>
+                        <p style="color:#64748b;font-size:12px;">这里提炼了平台过去成功闭环的参数基准，以及迭代试错中沉淀的避坑指南，供工程师永久查阅学习。</p>
+                        <div class="tips-actions" style="margin-bottom:15px;">
+                            <button onclick="clearTips()" style="background:transparent; border:1px solid #fbbf24; color:#fbbf24; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">清空经验库</button>
+                        </div>
+                        <div id="tips-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Hidden form for chat (unused but kept for compatibility) -->
+<form id="chat-form" style="display:none"><input id="user-input"></form>
+
+<script src="./app.js"></script>
+</body>
+</html>
